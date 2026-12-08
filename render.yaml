@@ -1,0 +1,19 @@
+# Render Blueprint — deploys the SpamGuard AI backend.
+# Render dashboard → New → Blueprint → select this repository.
+services:
+  - type: web
+    name: spamguard-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && python -m app.train --no-fail
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ALLOWED_ORIGINS
+        value: "*"            # after Vercel deploy: https://your-app.vercel.app
+      - key: AUTO_TRAIN
+        value: "true"
